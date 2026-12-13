@@ -8,9 +8,10 @@ export async function updateSession(request: NextRequest) {
 
   try {
     const pathname = request.nextUrl.pathname;
-    const isStaticFile = /\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?|map|json)$/i.test(pathname);
+    const isStaticFile = /\.(?:svg|png|jpg|jpeg|gif|webp|ico|css|js|woff2?|map|json|bat)$/i.test(pathname);
     const isPublicAsset =
       pathname.startsWith("/_next") ||
+      pathname.startsWith("/scripts/") ||
       pathname === "/favicon.ico" ||
       isStaticFile;
 
@@ -66,9 +67,22 @@ export async function updateSession(request: NextRequest) {
       },
     });
 
+    const AUTH_TIMEOUT_MS = 4500;
+    const authResult = await Promise.race([
+      supabase.auth.getUser().then((res) => ({ timedOut: false as const, res })),
+      new Promise<{ timedOut: true }>((resolve) =>
+        setTimeout(() => resolve({ timedOut: true }), AUTH_TIMEOUT_MS)
+      ),
+    ]);
+
+    if (authResult.timedOut) {
+      console.warn("Middleware auth check timed out, delegating to server component.");
+      return supabaseResponse;
+    }
+
     const {
       data: { user },
-    } = await supabase.auth.getUser();
+    } = authResult.res;
 
     // If session expired or invalid and trying to access a protected app route
     if (!user && !isAuthRoute) {

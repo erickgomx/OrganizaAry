@@ -19,6 +19,11 @@ import {
   Check,
 } from "lucide-react";
 import {
+  LIGHTROOM_MOBILE_URI,
+  LIGHTROOM_WEB_URL,
+  isMobileDevice,
+} from "@/lib/lightroom-protocol";
+import {
   DEFAULT_DRIVE_URL,
   DEFAULT_GEMINI_URL,
   LIGHTROOM_INSTALLER_PATH,
@@ -37,7 +42,16 @@ import {
   toggleChecklistItem,
 } from "@/lib/quick-tools";
 
+const subscribeNoop = () => () => {};
+const getServerIsMobile = () => false;
+
 export function QuickToolsBar() {
+  const isMobile = useSyncExternalStore(
+    subscribeNoop,
+    isMobileDevice,
+    getServerIsMobile
+  );
+
   const config = useSyncExternalStore(
     subscribeQuickToolsStore,
     getQuickToolsConfigSnapshot,
@@ -144,6 +158,19 @@ export function QuickToolsBar() {
     saveQuickChecklists(updated);
   }
 
+  function handleLightroomClick(event: React.MouseEvent<HTMLAnchorElement>) {
+    if (!isMobile) return;
+
+    event.preventDefault();
+    window.location.href = LIGHTROOM_MOBILE_URI;
+
+    window.setTimeout(() => {
+      if (document.visibilityState === "visible") {
+        window.open(LIGHTROOM_WEB_URL, "_blank", "noopener,noreferrer");
+      }
+    }, 1500);
+  }
+
   return (
     <>
       <section
@@ -182,12 +209,17 @@ export function QuickToolsBar() {
             </a>
 
             <a
-              href={config.lightroomUri}
-              title="Abrir Adobe Lightroom Classic no PC (ative uma única vez na engrenagem ao lado)"
+              href={isMobile ? LIGHTROOM_MOBILE_URI : config.lightroomUri}
+              onClick={handleLightroomClick}
+              title={
+                isMobile
+                  ? "Abrir Adobe Lightroom no celular"
+                  : "Abrir Adobe Lightroom Classic no PC (ative uma única vez na engrenagem ao lado)"
+              }
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9873a1]/60 text-xs font-medium text-[#f4eff5] transition-colors"
             >
               <Aperture className="w-3.5 h-3.5 text-[#9873a1] shrink-0" />
-              <span>Lightroom PC</span>
+              <span>{isMobile ? "Lightroom" : "Lightroom PC"}</span>
             </a>
 
             <button
@@ -258,6 +290,7 @@ export function QuickToolsBar() {
                 {checklists.map((list) => {
                   const isActive = list.id === activeChecklist.id;
                   const listDone = list.items.filter((i) => i.done).length;
+
                   return (
                     <button
                       key={list.id}
@@ -422,6 +455,10 @@ export function QuickToolsBar() {
                 <Download className="w-3.5 h-3.5 text-[#9fc193]" />
                 <span>Baixar ativador (.bat) para Windows</span>
               </a>
+
+              <p className="text-[11px] text-[#968a9c]">
+                No celular (Android/iOS), o atalho abre automaticamente o app Adobe Lightroom Mobile.
+              </p>
             </div>
 
             {/* Formulário de URLs personalizáveis */}
