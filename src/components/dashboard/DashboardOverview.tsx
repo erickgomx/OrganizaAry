@@ -37,6 +37,7 @@ import { FinancialTransactionWithEvent } from "@/types/database";
 import { calculateFinancialSummary, MONTH_NAMES_PT } from "@/lib/finance/calculations";
 import { parseTaskDescription, serializeTaskDescription } from "@/lib/checklist";
 import { formatTaskDueDateDisplay, isTaskOverdue } from "@/lib/utils";
+import { QuickToolsBar } from "@/components/dashboard/QuickToolsBar";
 
 const EventModal = dynamic(
   () => import("@/components/events/EventModal").then((m) => m.EventModal),
@@ -358,6 +359,8 @@ export function DashboardOverview({
           </Link>
         </div>
       </div>
+
+      <QuickToolsBar />
 
       {/* Layout Completo: Trabalhos no lado esquerdo (vertical) e Tarefas como blocos no lado direito (lado a lado) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
