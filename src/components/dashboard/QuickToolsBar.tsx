@@ -15,7 +15,6 @@ import {
   X,
   RotateCcw,
   Download,
-  ExternalLink,
   Check,
 } from "lucide-react";
 import {
@@ -175,8 +174,8 @@ export function QuickToolsBar() {
       >
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-2.5">
           {/* Lado esquerdo: Atalhos rápidos */}
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-[#968a9c] mr-1">
+          <div className="flex items-center gap-1.5 w-full md:w-auto">
+            <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-wider text-[#968a9c] mr-1">
               Atalhos
             </span>
 
@@ -185,11 +184,10 @@ export function QuickToolsBar() {
               target="_blank"
               rel="noopener noreferrer"
               title="Abrir Gemini em nova aba"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9873a1]/60 text-xs font-medium text-[#f4eff5] transition-colors"
+              className="flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9873a1]/60 text-xs font-medium text-[#f4eff5] transition-colors"
             >
               <Sparkles className="w-3.5 h-3.5 text-[#bba0c1] shrink-0" />
               <span>Gemini</span>
-              <ExternalLink className="w-3 h-3 text-[#968a9c]" />
             </a>
 
             <a
@@ -197,11 +195,10 @@ export function QuickToolsBar() {
               target="_blank"
               rel="noopener noreferrer"
               title="Abrir Google Drive em nova aba"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9fc193]/50 text-xs font-medium text-[#f4eff5] transition-colors"
+              className="flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9fc193]/50 text-xs font-medium text-[#f4eff5] transition-colors"
             >
               <HardDrive className="w-3.5 h-3.5 text-[#9fc193] shrink-0" />
               <span>Drive</span>
-              <ExternalLink className="w-3 h-3 text-[#968a9c]" />
             </a>
 
             <a
@@ -211,7 +208,7 @@ export function QuickToolsBar() {
                   ? "Abrir Adobe Lightroom no celular"
                   : "Abrir Adobe Lightroom Classic no PC (ative uma única vez na engrenagem ao lado)"
               }
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9873a1]/60 text-xs font-medium text-[#f4eff5] transition-colors"
+              className="flex-1 md:flex-none justify-center inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] hover:border-[#9873a1]/60 text-xs font-medium text-[#f4eff5] transition-colors"
             >
               <Aperture className="w-3.5 h-3.5 text-[#9873a1] shrink-0" />
               <span>{isMobile ? "Lightroom" : "Lightroom PC"}</span>
@@ -222,7 +219,7 @@ export function QuickToolsBar() {
               onClick={handleOpenSettings}
               title="Configurar atalhos / Ativar Lightroom no PC"
               aria-label="Configurar atalhos e ativar Lightroom no PC"
-              className="inline-flex items-center justify-center w-8 h-8 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] text-[#968a9c] hover:text-[#f4eff5] transition-colors cursor-pointer"
+              className="shrink-0 inline-flex items-center justify-center w-8 h-8 rounded-xl border border-[#33293c] bg-[#120e15] hover:bg-[#231c29] text-[#968a9c] hover:text-[#f4eff5] transition-colors cursor-pointer"
             >
               <Settings className="w-3.5 h-3.5" />
             </button>
@@ -234,7 +231,7 @@ export function QuickToolsBar() {
               type="button"
               onClick={() => setIsDrawerOpen((prev) => !prev)}
               aria-expanded={isDrawerOpen}
-              className="inline-flex items-center justify-between md:justify-end gap-2.5 px-3 py-1.5 rounded-xl border border-[#33293c] bg-[#18131d] hover:bg-[#231c29] text-xs transition-colors cursor-pointer"
+              className="w-full md:w-auto inline-flex items-center justify-between md:justify-end gap-2.5 px-3 py-1.5 rounded-xl border border-[#33293c] bg-[#18131d] hover:bg-[#231c29] text-xs transition-colors cursor-pointer"
             >
               <span className="inline-flex items-center gap-1.5 min-w-0">
                 <ListChecks className="w-3.5 h-3.5 text-[#bba0c1] shrink-0" />
