@@ -19,9 +19,10 @@ import {
   Check,
 } from "lucide-react";
 import {
-  LIGHTROOM_MOBILE_URI,
-  LIGHTROOM_WEB_URL,
-  isMobileDevice,
+  type DevicePlatform,
+  LIGHTROOM_ANDROID_INTENT_URI,
+  LIGHTROOM_IOS_URI,
+  getDevicePlatform,
 } from "@/lib/lightroom-protocol";
 import {
   DEFAULT_DRIVE_URL,
@@ -43,20 +44,28 @@ import {
 } from "@/lib/quick-tools";
 
 const subscribeNoop = () => () => {};
-const getServerIsMobile = () => false;
+const getServerPlatform = (): DevicePlatform => "desktop";
 
 export function QuickToolsBar() {
-  const isMobile = useSyncExternalStore(
+  const platform = useSyncExternalStore(
     subscribeNoop,
-    isMobileDevice,
-    getServerIsMobile
+    getDevicePlatform,
+    getServerPlatform
   );
+  const isMobile = platform !== "desktop";
 
   const config = useSyncExternalStore(
     subscribeQuickToolsStore,
     getQuickToolsConfigSnapshot,
     getServerQuickToolsConfigSnapshot
   );
+
+  const lightroomHref =
+    platform === "android"
+      ? LIGHTROOM_ANDROID_INTENT_URI
+      : platform === "ios"
+      ? LIGHTROOM_IOS_URI
+      : config.lightroomUri;
 
   const checklists = useSyncExternalStore(
     subscribeQuickToolsStore,
@@ -158,19 +167,6 @@ export function QuickToolsBar() {
     saveQuickChecklists(updated);
   }
 
-  function handleLightroomClick(event: React.MouseEvent<HTMLAnchorElement>) {
-    if (!isMobile) return;
-
-    event.preventDefault();
-    window.location.href = LIGHTROOM_MOBILE_URI;
-
-    window.setTimeout(() => {
-      if (document.visibilityState === "visible") {
-        window.open(LIGHTROOM_WEB_URL, "_blank", "noopener,noreferrer");
-      }
-    }, 1500);
-  }
-
   return (
     <>
       <section
@@ -209,8 +205,7 @@ export function QuickToolsBar() {
             </a>
 
             <a
-              href={isMobile ? LIGHTROOM_MOBILE_URI : config.lightroomUri}
-              onClick={handleLightroomClick}
+              href={lightroomHref}
               title={
                 isMobile
                   ? "Abrir Adobe Lightroom no celular"

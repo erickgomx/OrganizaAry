@@ -1,6 +1,13 @@
+export type DevicePlatform = "desktop" | "android" | "ios";
+
 export const LIGHTROOM_PROTOCOL_URI = "organizaary-lr://open";
 
-export const LIGHTROOM_MOBILE_URI = "lightroom://";
+export const LIGHTROOM_IOS_URI = "lightroom://";
+
+export const LIGHTROOM_MOBILE_URI = LIGHTROOM_IOS_URI;
+
+export const LIGHTROOM_ANDROID_INTENT_URI =
+  "intent://#Intent;package=com.adobe.lrmobile;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=https%3A%2F%2Flightroom.adobe.com%2F;end";
 
 export const LIGHTROOM_WEB_URL = "https://lightroom.adobe.com/";
 
@@ -12,16 +19,27 @@ export const LIGHTROOM_SETUP_STEPS: string[] = [
   "Pronto! Ao clicar em Lightroom PC no painel, permita que o navegador abra o atalho uma única vez.",
 ];
 
-export function isMobileDevice(): boolean {
+export function getDevicePlatform(): DevicePlatform {
   if (typeof navigator === "undefined") {
-    return false;
+    return "desktop";
   }
 
   const ua = navigator.userAgent || "";
-  const isMobileUa =
-    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(ua);
-  const isIpadOs =
-    navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1;
+  if (/Android/i.test(ua)) {
+    return "android";
+  }
 
-  return isMobileUa || isIpadOs;
+  const isIos =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (navigator.platform === "MacIntel" && (navigator.maxTouchPoints ?? 0) > 1);
+
+  if (isIos) {
+    return "ios";
+  }
+
+  return "desktop";
+}
+
+export function isMobileDevice(): boolean {
+  return getDevicePlatform() !== "desktop";
 }
