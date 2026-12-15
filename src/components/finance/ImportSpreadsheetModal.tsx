@@ -12,6 +12,8 @@ import {
   Link2,
 } from "lucide-react";
 import {
+  ALLOWED_SPREADSHEET_EXTENSIONS,
+  MAX_SPREADSHEET_FILE_BYTES,
   parseCaixaSpreadsheet,
   ParsedSpreadsheetTransaction,
 } from "@/lib/finance/spreadsheet-parser";
@@ -120,6 +122,29 @@ export function ImportSpreadsheetModal({
 
   const processFile = async (file: File) => {
     setError(null);
+    setParsedRows([]);
+    setWarnings([]);
+    setSheetsRead([]);
+
+    const lowerName = file.name.toLowerCase();
+    const hasValidExtension = ALLOWED_SPREADSHEET_EXTENSIONS.some((ext) =>
+      lowerName.endsWith(ext)
+    );
+    if (!hasValidExtension) {
+      setError("Formato inválido. Envie apenas planilhas .xlsx, .xls ou .csv.");
+      return;
+    }
+
+    if (file.size === 0) {
+      setError("O arquivo selecionado está vazio.");
+      return;
+    }
+
+    if (file.size > MAX_SPREADSHEET_FILE_BYTES) {
+      setError("O arquivo excede o tamanho máximo permitido de 10 MB.");
+      return;
+    }
+
     setIsParsing(true);
     setFileName(file.name);
 
@@ -135,11 +160,9 @@ export function ImportSpreadsheetModal({
           "Não foi possível localizar lançamentos válidos nessa planilha. Verifique se há colunas de Data, Descrição e Entrada/Saída."
         );
       }
-    } catch (err: unknown) {
+    } catch {
       setError(
-        err instanceof Error
-          ? `Erro ao ler planilha: ${err.message}`
-          : "Erro ao processar arquivo .xlsx."
+        "Não foi possível ler a planilha. Verifique se o arquivo .xlsx, .xls ou .csv está íntegro e sem senha."
       );
       setParsedRows([]);
     } finally {

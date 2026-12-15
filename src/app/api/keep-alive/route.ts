@@ -1,16 +1,25 @@
+import { timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { Database } from "@/types/database";
 
 export const dynamic = "force-dynamic";
 
+function isValidBearerSecret(authHeader: string | null, secret: string): boolean {
+  if (!authHeader) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const authHeader = request.headers.get("authorization");
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
-    }
+  const authHeader = request.headers.get("authorization");
+
+  if (!cronSecret || !isValidBearerSecret(authHeader, cronSecret)) {
+    return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 
   const supabaseUrl =
@@ -37,7 +46,11 @@ export async function GET(request: Request) {
     .limit(1);
 
   if (error) {
-    return NextResponse.json({ error: error.message }, { status: 500 });
+    console.error("Erro no /api/keep-alive:", error);
+    return NextResponse.json(
+      { error: "Falha ao verificar conectividade" },
+      { status: 500 }
+    );
   }
 
   return NextResponse.json(

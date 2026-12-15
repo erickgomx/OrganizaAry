@@ -57,7 +57,8 @@ export async function createGoogleMeetForEvent(
   await supabase
     .from("events")
     .update({ meet_link: meetLink })
-    .eq("id", event.id);
+    .eq("id", event.id)
+    .eq("user_id", userId);
 
   return meetLink;
 }

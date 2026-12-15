@@ -1,3 +1,4 @@
+import { timingSafeEqual } from "crypto";
 import { NextResponse } from "next/server";
 import { createClient } from "@supabase/supabase-js";
 import { sendNotification, setVapidDetails } from "web-push";
@@ -9,11 +10,20 @@ export const dynamic = "force-dynamic";
 // Cooldown mínimo de 25 min no servidor para evitar rajadas caso o cron dispare antes da hora
 const MIN_COOLDOWN_MS = 25 * 60 * 1000;
 
+function isValidBearerSecret(authHeader: string | null, secret: string): boolean {
+  if (!authHeader) return false;
+  const expected = `Bearer ${secret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return timingSafeEqual(a, b);
+}
+
 export async function GET(request: Request) {
   const cronSecret = process.env.CRON_SECRET;
   const authHeader = request.headers.get("authorization");
 
-  if (!cronSecret || authHeader !== `Bearer ${cronSecret}`) {
+  if (!cronSecret || !isValidBearerSecret(authHeader, cronSecret)) {
     return NextResponse.json({ error: "Não autorizado" }, { status: 401 });
   }
 

@@ -506,6 +506,10 @@ export async function bulkImportTransactionsAction(items: TransactionInput[]) {
     return { error: "Nenhum lançamento válido selecionado para importação." };
   }
 
+  if (items.length > 5000) {
+    return { error: "Limite máximo de 5.000 lançamentos por importação excedido." };
+  }
+
   const rows: FinancialTransactionInsert[] = [];
   for (const item of items) {
     const description = item.description?.trim();

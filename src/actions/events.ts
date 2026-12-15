@@ -110,6 +110,11 @@ export async function createEventAction(input: EventInput) {
     return { error: "Cliente selecionado não encontrado ou inválido." };
   }
 
+  const parsedPrice = input.price !== undefined ? Number(input.price) : 0;
+  if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+    return { error: "Informe um valor válido maior ou igual a zero." };
+  }
+
   const { data, error } = await supabase
     .from("events")
     .insert({
@@ -119,7 +124,7 @@ export async function createEventAction(input: EventInput) {
       date: parseEventDateToIso(input.date),
       location: input.location?.trim() || null,
       status: input.status || "budget_lead",
-      price: input.price !== undefined ? Number(input.price) : 0,
+      price: parsedPrice,
       notes: input.notes?.trim() || null,
     })
     .select("*, client:clients(*)")
@@ -270,7 +275,13 @@ export async function updateEventAction(id: string, input: Partial<EventInput>) 
   if (input.date !== undefined) updatePayload.date = parseEventDateToIso(input.date);
   if (input.location !== undefined) updatePayload.location = input.location?.trim() || null;
   if (input.status !== undefined) updatePayload.status = input.status;
-  if (input.price !== undefined) updatePayload.price = Number(input.price);
+  if (input.price !== undefined) {
+    const parsedPrice = Number(input.price);
+    if (!Number.isFinite(parsedPrice) || parsedPrice < 0) {
+      return { error: "Informe um valor válido maior ou igual a zero." };
+    }
+    updatePayload.price = parsedPrice;
+  }
   if (input.notes !== undefined) updatePayload.notes = input.notes?.trim() || null;
 
   const { data, error } = await supabase

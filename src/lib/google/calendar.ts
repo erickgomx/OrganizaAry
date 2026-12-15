@@ -74,7 +74,8 @@ export async function syncEventToGoogleCalendar(
   await supabase
     .from("events")
     .update({ google_event_id: newGoogleId })
-    .eq("id", event.id);
+    .eq("id", event.id)
+    .eq("user_id", userId);
 
   return {
     googleEventId: newGoogleId,

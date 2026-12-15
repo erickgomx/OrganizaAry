@@ -5,6 +5,13 @@ import {
   FinancialTransactionType,
 } from "@/types/database";
 
+export const MAX_SPREADSHEET_FILE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const ALLOWED_SPREADSHEET_EXTENSIONS = [".xlsx", ".xls", ".csv"] as const;
+const MAX_SHEETS = 24;
+const MAX_ROWS_PER_SHEET = 5000;
+const MAX_TOTAL_TRANSACTIONS = 5000;
+const MAX_DESCRIPTION_LENGTH = 300;
+
 export interface ParsedSpreadsheetTransaction {
   date: string; // YYYY-MM-DD
   description: string;
@@ -106,7 +113,7 @@ function detectMonthAndYearHint(text: string): { month?: number; year?: number }
 
   const tokens = clean.split(/[\s\-_/|,]+/);
   for (const token of tokens) {
-    if (MONTH_KEYWORDS[token]) {
+    if (Object.prototype.hasOwnProperty.call(MONTH_KEYWORDS, token)) {
       foundMonth = MONTH_KEYWORDS[token];
       break;
     }
@@ -330,7 +337,7 @@ function shouldIgnoreDescription(desc: string): boolean {
   // Ignora linhas cujo texto seja apenas nome do mês (ex: "JANEIRO", "FEVEREIRO 2026")
   const normalized = stripAccents(trimmed).toLowerCase();
   const words = normalized.split(/\s+/);
-  if (words.length <= 2 && MONTH_KEYWORDS[words[0]]) {
+  if (words.length <= 2 && Object.prototype.hasOwnProperty.call(MONTH_KEYWORDS, words[0])) {
     if (words.length === 1 || /^20\d{2}$/.test(words[1])) {
       return true;
     }
@@ -400,7 +407,7 @@ export function parseSpreadsheetMatrices(
       };
 
       const rawDesc = row[activeMap.descIdx];
-      const description = String(rawDesc ?? "").trim();
+      const description = String(rawDesc ?? "").trim().slice(0, MAX_DESCRIPTION_LENGTH);
 
       if (shouldIgnoreDescription(description)) {
         // Verifica se alguma outra célula dessa linha ignorada tem dica de mês (ex: "TOTAL JANEIRO")
@@ -513,6 +520,13 @@ export function parseSpreadsheetMatrices(
 
       const status = normalizeStatus(rawStatus, type);
 
+      if (transactions.length >= MAX_TOTAL_TRANSACTIONS) {
+        warnings.push(
+          `Limite máximo de ${MAX_TOTAL_TRANSACTIONS} lançamentos atingido. Linhas excedentes foram ignoradas.`
+        );
+        break;
+      }
+
       transactions.push({
         date: parsedDate,
         description,
@@ -546,10 +560,24 @@ export function parseCaixaSpreadsheet(
   fileBuffer: ArrayBuffer,
   defaultYear = 2026
 ): SpreadsheetParseResult {
-  const workbook = XLSX.read(fileBuffer, { type: "array", cellDates: false });
+  if (!fileBuffer || fileBuffer.byteLength === 0) {
+    throw new Error("O arquivo está vazio.");
+  }
+  if (fileBuffer.byteLength > MAX_SPREADSHEET_FILE_BYTES) {
+    throw new Error("O arquivo excede o limite máximo de 10 MB.");
+  }
+
+  const workbook = XLSX.read(fileBuffer, {
+    type: "array",
+    cellDates: false,
+    cellFormula: false,
+    cellHTML: false,
+    cellStyles: false,
+    sheetRows: MAX_ROWS_PER_SHEET,
+  });
   const matrices: SheetMatrixInput[] = [];
 
-  for (const sheetName of workbook.SheetNames) {
+  for (const sheetName of workbook.SheetNames.slice(0, MAX_SHEETS)) {
     const sheet = workbook.Sheets[sheetName];
     if (!sheet) continue;
     const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {

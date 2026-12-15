@@ -136,6 +136,14 @@ export async function exportFinanceToGoogleSheet(
     a.date.localeCompare(b.date)
   );
 
+function sanitizeSheetCell(value: string): string {
+  if (!value) return "";
+  if (/^[=+\-@\t\r]/.test(value)) {
+    return `'${value}`;
+  }
+  return value;
+}
+
   const cashFlowValues: (string | number)[][] = [
     [
       "Data",
@@ -148,8 +156,8 @@ export async function exportFinanceToGoogleSheet(
     ],
     ...sortedTx.map((tx) => [
       formatFinanceDateDisplay(tx.date),
-      tx.description,
-      tx.event?.title || "",
+      sanitizeSheetCell(tx.description),
+      sanitizeSheetCell(tx.event?.title || ""),
       tx.category,
       tx.type === "entrada" ? Number(tx.amount) : 0,
       tx.type === "saida" ? Number(tx.amount) : 0,
@@ -182,7 +190,7 @@ export async function exportFinanceToGoogleSheet(
     ["Saldo Líquido (Lucro)", params.summary.netBalance, `Margem: ${params.summary.netMargin.toFixed(1)}%`],
     ["", "", ""],
     ["Divisão dos Pilares", "Percentual", "Valor (R$)"],
-    ...params.pillars.map((p) => [p.name, p.percentage / 100, p.amount]),
+    ...params.pillars.map((p) => [sanitizeSheetCell(p.name), p.percentage / 100, p.amount]),
   ];
 
   await sheetsApi.spreadsheets.values.batchUpdate({

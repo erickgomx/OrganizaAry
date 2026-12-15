@@ -67,9 +67,16 @@ function cloneDefaultChecklists(): QuickChecklist[] {
   }));
 }
 
+const ALLOWED_LIGHTROOM_PROTOCOLS = ["organizaary-lr://", "lightroom://"] as const;
+
 export function sanitizeWebUrl(raw: string, fallback: string): string {
   const trimmed = raw.trim();
   if (!trimmed) return fallback;
+
+  // Bloqueia explicitamente qualquer esquema diferente de http:// ou https:// (ex: javascript:, data:, vbscript:)
+  if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^https?:\/\//i.test(trimmed)) {
+    return fallback;
+  }
 
   const candidate = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   try {
@@ -83,17 +90,25 @@ export function sanitizeWebUrl(raw: string, fallback: string): string {
   }
 }
 
+export function sanitizeLightroomUri(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed || /[\u0000-\u001f\u007f\s]/.test(trimmed)) {
+    return LIGHTROOM_PROTOCOL_URI;
+  }
+
+  const lower = trimmed.toLowerCase();
+  const isAllowed = ALLOWED_LIGHTROOM_PROTOCOLS.some((prefix) =>
+    lower.startsWith(prefix)
+  );
+  return isAllowed ? trimmed : LIGHTROOM_PROTOCOL_URI;
+}
+
 export function normalizeQuickToolsConfig(
   input?: Partial<QuickToolsConfig> | null
 ): QuickToolsConfig {
   if (!input || typeof input !== "object") {
     return { ...DEFAULT_QUICK_TOOLS_CONFIG };
   }
-
-  const lightroomRaw =
-    typeof input.lightroomUri === "string" && input.lightroomUri.trim().length > 0
-      ? input.lightroomUri.trim()
-      : LIGHTROOM_PROTOCOL_URI;
 
   return {
     geminiUrl:
@@ -104,9 +119,10 @@ export function normalizeQuickToolsConfig(
       typeof input.driveUrl === "string"
         ? sanitizeWebUrl(input.driveUrl, DEFAULT_DRIVE_URL)
         : DEFAULT_DRIVE_URL,
-    lightroomUri: /^[a-z][a-z0-9+.-]*:\/\//i.test(lightroomRaw)
-      ? lightroomRaw
-      : LIGHTROOM_PROTOCOL_URI,
+    lightroomUri:
+      typeof input.lightroomUri === "string"
+        ? sanitizeLightroomUri(input.lightroomUri)
+        : LIGHTROOM_PROTOCOL_URI,
   };
 }
 

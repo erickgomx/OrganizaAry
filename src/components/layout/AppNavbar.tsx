@@ -24,7 +24,6 @@ export interface SafeNavbarProfile {
   email?: string | null;
   full_name?: string | null;
   avatar_url?: string | null;
-  google_refresh_token?: string | null;
   hasGoogleSync?: boolean;
 }
 
@@ -36,7 +35,7 @@ export function AppNavbar({ profile }: AppNavbarProps) {
   const pathname = usePathname();
   const [isGuideOpen, setIsGuideOpen] = useState(false);
   const [isLoveNoteOpen, setIsLoveNoteOpen] = useState(false);
-  const isGoogleConnected = profile?.hasGoogleSync ?? Boolean(profile?.google_refresh_token);
+  const isGoogleConnected = Boolean(profile?.hasGoogleSync);
   const [isConnectingGoogle, setIsConnectingGoogle] = useState(false);
 
   const handleConnectGoogle = async () => {
